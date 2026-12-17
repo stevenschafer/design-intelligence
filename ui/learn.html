@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Design Intelligence — Learn</title>
+  <style nonce="__CSP_NONCE__">
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --subtle: #eeece6;
+      --border: #d9d5ca;
+      --border-strong: #8d897d;
+      --text: #18181b;
+      --muted: #55534d;
+      --accent: #18181b;
+      --accent-ink: #ffffff;
+      --ok: #1b663e;
+      --ok-bg: #e7f4ec;
+      --warn: #854607;
+      --warn-bg: #fbf0e1;
+      --bad: #991f1f;
+      --bad-bg: #fbeaea;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light dark;
+      font-family: var(--sans);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111113;
+        --surface: #18181c;
+        --subtle: #232329;
+        --border: #2f2f38;
+        --border-strong: #5c5c6b;
+        --text: #f0efe9;
+        --muted: #a6a49c;
+        --accent: #f0efe9;
+        --accent-ink: #111113;
+        --ok: #58c285;
+        --ok-bg: #132c1e;
+        --warn: #ebb055;
+        --warn-bg: #2e220f;
+        --bad: #f27c7c;
+        --bad-bg: #321616;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-block-size: 100dvh; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45; }
+    :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+      padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: baseline; gap: 8px; margin-inline-end: 6px; }
+    .brand h1 { font-size: 15px; font-weight: 600; margin: 0; }
+    .brand-pack { font-size: 12px; color: var(--muted); }
+    nav.tabs-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+    nav.tabs-nav a {
+      text-decoration: none; font-size: 13px; font-weight: 500; color: var(--muted);
+      padding: 6px 10px; border-radius: 6px; min-block-size: 32px; display: inline-flex; align-items: center;
+    }
+    nav.tabs-nav a:hover, nav.tabs-nav a[aria-current="page"] { background: var(--subtle); color: var(--text); }
+    nav.tabs-nav a[aria-current="page"] { font-weight: 600; }
+
+    main { max-inline-size: 1040px; margin-inline: auto; padding: 20px; display: grid; gap: 18px; }
+    h2 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+    h3 { font-size: 14px; font-weight: 600; margin: 0; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .banner { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; background: var(--warn-bg); color: var(--warn); }
+    .banner.ok { background: var(--ok-bg); color: var(--ok); }
+    .banner.bad { background: var(--bad-bg); color: var(--bad); }
+
+    .card {
+      min-width: 0; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px;
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--subtle); color: var(--text); }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.bad { background: var(--bad-bg); color: var(--bad); }
+
+    button {
+      font: inherit; font-size: 13px; font-weight: 500; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 12px; min-block-size: 36px; cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .check-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+    .check-label input[type="checkbox"] {
+      appearance: none; flex: 0 0 auto; inline-size: 24px; block-size: 24px; padding: 3px; margin: 0;
+      border: 0; background: transparent; display: grid; place-items: center; cursor: pointer;
+    }
+    .check-label input[type="checkbox"]::before {
+      content: ""; inline-size: 16px; block-size: 16px; border: 1px solid var(--border-strong);
+      border-radius: 4px; background: var(--surface);
+    }
+    .check-label input[type="checkbox"]:checked::before {
+      background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--accent-ink);
+    }
+
+    ul.list { margin: 0; padding-inline-start: 18px; display: grid; gap: 6px; font-size: 13px; }
+    pre.code {
+      margin: 0; padding: 12px; border-radius: 6px; background: var(--subtle);
+      border: 1px solid var(--border); font-family: var(--mono); font-size: 12px;
+      white-space: pre-wrap; overflow-x: auto; max-block-size: 340px;
+    }
+    details summary { cursor: pointer; font-size: 13px; font-weight: 500; padding: 6px 0; min-block-size: 32px; }
+    .stack { display: grid; gap: 12px; }
+
+    @media (pointer: coarse), (max-width: 720px) {
+      .topbar, main { padding-inline: 12px; }
+      button, nav.tabs-nav a { font-size: 16px; min-block-size: 44px; min-inline-size: 44px; }
+      details summary { font-size: 16px; padding: 11px 0; min-block-size: 44px; }
+      .check-label input[type="checkbox"] { inline-size: 44px; block-size: 44px; min-inline-size: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Design Intelligence</h1>
+      <span class="brand-pack" id="packLabel">loading…</span>
+    </div>
+    <nav class="tabs-nav" aria-label="Workspace views">
+      <a href="/">Review</a>
+      <a href="/seed">Seed</a>
+      <a href="/learn" aria-current="page">Learn</a>
+      <a href="/capture">Capture</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="row">
+        <div>
+          <h2>Learn from feedback</h2>
+          <div class="muted" id="signalSummary">Loading unprocessed votes and journal notes…</div>
+        </div>
+        <div class="row-left">
+          <label class="check-label" for="includeAll">
+            <input id="includeAll" type="checkbox">
+            <span>Re-synthesize all signals</span>
+          </label>
+          <button type="button" class="primary" id="runLearnBtn">Run learn</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="banner" id="banner" hidden role="status" aria-live="polite"></div>
+
+    <section id="tensionsSection" hidden>
+      <h2>Team taste tensions</h2>
+      <div class="stack" id="tensionsList"></div>
+    </section>
+
+    <section>
+      <h2>Proposals</h2>
+      <div class="stack" id="proposalsList"></div>
+    </section>
+
+    <section>
+      <details>
+        <summary>Current taste-rules.md</summary>
+        <pre class="code" id="currentRules"></pre>
+      </details>
+    </section>
+  </main>
+
+  <script nonce="__CSP_NONCE__">
+    const $ = (id) => document.getElementById(id);
+    let isStarter = false;
+    let hasCreds = false;
+
+    function el(tag, props = {}, children = []) {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (v === undefined || v === null) continue;
+        if (k === "className") n.className = v;
+        else if (k === "textContent") n.textContent = v;
+        else if (k.startsWith("on")) n.addEventListener(k.slice(2).toLowerCase(), v);
+        else n.setAttribute(k, String(v));
+      }
+      for (const c of children) if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+      return n;
+    }
+
+    function showBanner(msg, kind = "") {
+      const b = $("banner");
+      b.hidden = !msg;
+      b.className = "banner" + (kind ? " " + kind : "");
+      b.textContent = msg;
+    }
+
+    async function api(path, init) {
+      const res = await fetch(path, init);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
+      return data;
+    }
+
+    function renderProposal(p) {
+      const statusClass = p.status === "applied" ? "ok" : p.status === "rejected" ? "bad" : "warn";
+      const header = el("div", { className: "row" }, [
+        el("div", { className: "row-left" }, [
+          el("h3", { textContent: p.id }),
+          el("span", { className: "pill " + statusClass, textContent: p.status }),
+          el("span", {
+            className: "muted",
+            textContent: (p.sourceVoteFiles?.length || 0) + " vote(s) · " + (p.sourceJournalFiles?.length || 0) + " journal note(s)",
+          }),
+        ]),
+        p.status === "pending" && !isStarter
+          ? el("div", { className: "row-left" }, [
+              el("button", { type: "button", className: "primary", textContent: "Approve & apply", onClick: () => act(p.id, "apply") }),
+              el("button", { type: "button", textContent: "Reject", onClick: () => act(p.id, "reject") }),
+            ])
+          : null,
+      ]);
+
+      const card = el("article", { className: "card" }, [
+        header,
+        el("div", { textContent: p.summary || "" }),
+      ]);
+
+      if (p.changes && p.changes.length) {
+        card.appendChild(
+          el(
+            "ul",
+            { className: "list" },
+            p.changes.map((c) => {
+              const li = el("li", {}, [
+                el("strong", { textContent: "[" + c.action.toUpperCase() + " · " + c.category + "] " }),
+                document.createTextNode(c.rule + (c.exception ? " (Exception: " + c.exception + ")" : "")),
+              ]);
+              li.appendChild(
+                el("div", {
+                  className: "muted",
+                  textContent:
+                    "Support: " + c.supportCount +
+                    (c.contradictsExisting ? " · contradicts existing" : "") +
+                    " · " + (c.rationale || ""),
+                })
+              );
+              return li;
+            })
+          )
+        );
+      }
+
+      if (p.tensions && p.tensions.length) {
+        card.appendChild(el("strong", { textContent: "Tensions surfaced" }));
+        card.appendChild(
+          el(
+            "ul",
+            { className: "list" },
+            p.tensions.map((t) =>
+              el("li", {
+                textContent: t.topic + " (" + (t.reviewers || []).join(", ") + "): " + t.summary + " -> " + t.suggestedResolution,
+              })
+            )
+          )
+        );
+      }
+
+      if (p.staleRuleCandidates && p.staleRuleCandidates.length) {
+        card.appendChild(el("strong", { textContent: "Stale rule candidates" }));
+        card.appendChild(el("ul", { className: "list" }, p.staleRuleCandidates.map((s) => el("li", { textContent: s }))));
+      }
+
+      const details = el("details", {}, [
+        el("summary", { textContent: "Preview proposed taste-rules.md" }),
+        el("pre", { className: "code", textContent: p.proposedTasteRulesMarkdown || "" }),
+      ]);
+      card.appendChild(details);
+      return card;
+    }
+
+    async function act(id, action) {
+      showBanner((action === "apply" ? "Applying " : "Rejecting ") + id + "…");
+      try {
+        let reviewer = "";
+        try { reviewer = localStorage.getItem("di.reviewer") || ""; } catch {}
+        await api("/api/learn/" + encodeURIComponent(id) + "/" + action, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reviewer }),
+        });
+        showBanner(action === "apply" ? "Applied " + id + " and synced installed skills." : "Rejected " + id + ".", "ok");
+        await refresh();
+      } catch (err) {
+        showBanner(err.message, "bad");
+      }
+    }
+
+    async function runLearnNow() {
+      const btn = $("runLearnBtn");
+      btn.disabled = true;
+      showBanner("Synthesizing proposal from feedback…");
+      try {
+        const res = await api("/api/learn/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ includeAll: $("includeAll").checked }),
+        });
+        showBanner("Created proposal " + res.proposal.id + ".", "ok");
+        await refresh();
+      } catch (err) {
+        showBanner(err.message, "bad");
+      } finally {
+        btn.disabled = isStarter || !hasCreds;
+      }
+    }
+
+    async function refresh() {
+      const data = await api("/api/proposals");
+      const u = data.unprocessed || { votes: 0, journal: 0 };
+      const learn = data.learn || { mode: "review", minSupport: 3, maxCoreRules: 25 };
+      $("signalSummary").textContent =
+        u.votes + " unprocessed vote(s) · " + u.journal + " unprocessed journal note(s) · mode: " +
+        learn.mode + " · rule budget: " + learn.maxCoreRules;
+      $("currentRules").textContent = data.currentTasteRules || "(empty)";
+
+      const tensions = data.tensions || [];
+      $("tensionsSection").hidden = tensions.length === 0;
+      $("tensionsList").replaceChildren(
+        ...tensions.map((t) =>
+          el("article", { className: "card" }, [
+            el("div", { className: "row-left" }, [
+              el("strong", { textContent: t.briefId + " (" + t.runId + ")" }),
+              el("span", { className: "pill warn", textContent: Math.round(t.agreementRatio * 100) + "% agreement" }),
+            ]),
+            el(
+              "ul",
+              { className: "list" },
+              t.votes.map((v) =>
+                el("li", { textContent: v.reviewer + " -> " + (v.winnerSlot === "tie" ? "tie" : v.winnerLabel) + (v.reason ? ": " + v.reason : "") })
+              )
+            ),
+          ])
+        )
+      );
+
+      const proposals = data.proposals || [];
+      if (!proposals.length) {
+        $("proposalsList").replaceChildren(
+          el("div", { className: "card" }, [
+            el("p", { className: "muted", textContent: "No proposals yet. Cast blind votes on Review or save notes on Capture, then click Run learn." }),
+          ])
+        );
+      } else {
+        $("proposalsList").replaceChildren(...proposals.map(renderProposal));
+      }
+
+      $("runLearnBtn").disabled = isStarter || !hasCreds;
+    }
+
+    async function boot() {
+      $("runLearnBtn").addEventListener("click", runLearnNow);
+      try {
+        const st = await api("/api/status");
+        isStarter = Boolean(st.isStarter);
+        hasCreds = Boolean(st.hasCredentials);
+        $("packLabel").textContent = st.packName + (isStarter ? " (starter)" : "");
+        if (isStarter) showBanner("Starter pack is read-only. Run `npx di init` in your project first.");
+        else if (!hasCreds) showBanner("No API credentials configured for " + st.provider + ". Set GEMINI_API_KEY in .env to run synthesis.");
+        await refresh();
+      } catch (err) {
+        showBanner(err.message, "bad");
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

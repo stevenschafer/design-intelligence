@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Design Intelligence — Capture</title>
+  <style nonce="__CSP_NONCE__">
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --subtle: #eeece6;
+      --border: #d9d5ca;
+      --border-strong: #8d897d;
+      --text: #18181b;
+      --muted: #55534d;
+      --accent: #18181b;
+      --accent-ink: #ffffff;
+      --ok: #1b663e;
+      --ok-bg: #e7f4ec;
+      --warn: #854607;
+      --warn-bg: #fbf0e1;
+      --bad: #991f1f;
+      --bad-bg: #fbeaea;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light dark;
+      font-family: var(--sans);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111113;
+        --surface: #18181c;
+        --subtle: #232329;
+        --border: #2f2f38;
+        --border-strong: #5c5c6b;
+        --text: #f0efe9;
+        --muted: #a6a49c;
+        --accent: #f0efe9;
+        --accent-ink: #111113;
+        --ok: #58c285;
+        --ok-bg: #132c1e;
+        --warn: #ebb055;
+        --warn-bg: #2e220f;
+        --bad: #f27c7c;
+        --bad-bg: #321616;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-block-size: 100dvh; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45; }
+    :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+      padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: baseline; gap: 8px; margin-inline-end: 6px; }
+    .brand h1 { font-size: 15px; font-weight: 600; margin: 0; }
+    .brand-pack { font-size: 12px; color: var(--muted); }
+    nav.tabs-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+    nav.tabs-nav a {
+      text-decoration: none; font-size: 13px; font-weight: 500; color: var(--muted);
+      padding: 6px 10px; border-radius: 6px; min-block-size: 32px; display: inline-flex; align-items: center;
+    }
+    nav.tabs-nav a:hover, nav.tabs-nav a[aria-current="page"] { background: var(--subtle); color: var(--text); }
+    nav.tabs-nav a[aria-current="page"] { font-weight: 600; }
+
+    main { max-inline-size: 980px; margin-inline: auto; padding: 20px; display: grid; gap: 18px; }
+    h2 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .banner { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; background: var(--warn-bg); color: var(--warn); }
+    .banner.ok { background: var(--ok-bg); color: var(--ok); }
+    .banner.bad { background: var(--bad-bg); color: var(--bad); }
+
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+    .card {
+      min-width: 0; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px; display: grid; gap: 12px; align-content: start;
+    }
+    label.stack { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+    input[type="text"], textarea, button {
+      font: inherit; font-size: 13px; color: var(--text); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; min-block-size: 36px;
+    }
+    textarea { min-block-size: 120px; resize: vertical; }
+    input[type="file"] { font: inherit; font-size: 13px; max-inline-size: 100%; inline-size: 100%; min-block-size: 44px; padding: 8px 0; }
+    button { cursor: pointer; font-weight: 500; }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .preview-img { max-inline-size: 100%; max-block-size: 220px; border: 1px solid var(--border); border-radius: 6px; object-fit: contain; }
+    .code {
+      font-family: var(--mono); font-size: 12px; background: var(--subtle);
+      padding: 8px 10px; border-radius: 6px; overflow-x: auto; display: block;
+    }
+    ul.list { margin: 0; padding-inline-start: 18px; display: grid; gap: 6px; font-size: 13px; }
+
+    @media (pointer: coarse), (max-width: 720px) {
+      .topbar, main { padding-inline: 12px; }
+      input[type="text"], textarea, button, nav.tabs-nav a { font-size: 16px; min-block-size: 44px; }
+      button, nav.tabs-nav a { min-inline-size: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Design Intelligence</h1>
+      <span class="brand-pack" id="packLabel">loading…</span>
+    </div>
+    <nav class="tabs-nav" aria-label="Workspace views">
+      <a href="/">Review</a>
+      <a href="/seed">Seed</a>
+      <a href="/learn">Learn</a>
+      <a href="/capture" aria-current="page">Capture</a>
+    </nav>
+  </header>
+
+  <main>
+    <div>
+      <h2>Capture design critique</h2>
+      <p class="muted">Record a short narrated walkthrough (up to 60 seconds) or jot a quick note with a pasted screenshot. Notes are saved locally and distilled into journal entries for Learn.</p>
+    </div>
+
+    <div class="banner" id="banner" hidden role="status" aria-live="polite"></div>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Quick note &amp; screenshot</h2>
+        <label class="stack" for="noteTitle">
+          Title
+          <input id="noteTitle" type="text" enterkeyhint="next" placeholder="e.g. Settings table spacing review">
+        </label>
+        <label class="stack" for="noteBody">
+          What felt right or off? (you can also paste a screenshot anywhere on this page)
+          <textarea id="noteBody" enterkeyhint="enter" placeholder="Describe the concrete delta you want next time…"></textarea>
+        </label>
+        <label class="stack" for="noteImage">
+          Optional screenshot
+          <input id="noteImage" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <img id="pastePreview" class="preview-img" alt="Attached screenshot preview" hidden>
+        <div class="row">
+          <button type="button" class="primary" id="saveNoteBtn">Save &amp; distill</button>
+          <button type="button" id="clearImgBtn" hidden>Remove image</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Narrated screen recording</h2>
+        <p class="muted">Captures your chosen tab/window plus microphone audio as a lightweight WebM clip (auto-stops at 60s).</p>
+        <label class="stack" for="recTitle">
+          Recording title
+          <input id="recTitle" type="text" enterkeyhint="done" placeholder="e.g. Checkout flow critique">
+        </label>
+        <div class="row">
+          <button type="button" class="primary" id="startRecBtn">Start recording</button>
+          <button type="button" id="stopRecBtn" disabled>Stop &amp; upload</button>
+          <span class="muted" id="recTimer">00:00 / 01:00</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="resultCard" hidden></section>
+  </main>
+
+  <script nonce="__CSP_NONCE__">
+    const $ = (id) => document.getElementById(id);
+    let isStarter = false;
+    let attachedDataUrl = "";
+    let attachedExt = ".png";
+    let recorder = null;
+    let chunks = [];
+    let streams = [];
+    let timerId = null;
+    let seconds = 0;
+
+    function el(tag, props = {}, children = []) {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (v === undefined || v === null) continue;
+        if (k === "className") n.className = v;
+        else if (k === "textContent") n.textContent = v;
+        else n.setAttribute(k, String(v));
+      }
+      for (const c of children) if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+      return n;
+    }
+
+    function showBanner(msg, kind = "") {
+      const b = $("banner");
+      b.hidden = !msg;
+      b.className = "banner" + (kind ? " " + kind : "");
+      b.textContent = msg;
+    }
+
+    function setPreview(dataUrl, ext) {
+      attachedDataUrl = dataUrl;
+      attachedExt = ext || ".png";
+      const img = $("pastePreview");
+      img.hidden = !dataUrl;
+      if (dataUrl) img.src = dataUrl;
+      $("clearImgBtn").hidden = !dataUrl;
+    }
+
+    function readBlobAsDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result));
+        r.onerror = () => reject(new Error("Could not read image"));
+        r.readAsDataURL(blob);
+      });
+    }
+
+    function showResult(data) {
+      const card = $("resultCard");
+      card.hidden = false;
+      const nodes = [
+        el("h2", { textContent: data.harvested ? data.harvested.title : "Capture saved" }),
+        el("div", { className: "muted", textContent: "Saved to: " + data.savedPath }),
+      ];
+      if (data.harvested) {
+        nodes.push(el("div", { textContent: data.harvested.summary }));
+        if (data.harvested.candidateRules?.length) {
+          nodes.push(
+            el(
+              "ul",
+              { className: "list" },
+              data.harvested.candidateRules.map((r) =>
+                el("li", { textContent: (r.alreadyCoveredByExistingSkill ? "[existing] " : "[NEW] ") + r.rule })
+              )
+            )
+          );
+        }
+        if (data.harvested.savedJournalPath) {
+          nodes.push(el("div", { className: "muted", textContent: "Journal: " + data.harvested.savedJournalPath }));
+        }
+      } else if (data.cliCommand) {
+        nodes.push(el("p", { className: "muted", textContent: "Distill later via CLI:" }));
+        nodes.push(el("code", { className: "code", textContent: data.cliCommand }));
+      }
+      card.replaceChildren(...nodes);
+    }
+
+    async function saveNote() {
+      const title = $("noteTitle").value.trim() || "review-note";
+      const notes = $("noteBody").value.trim();
+      if (!notes && !attachedDataUrl) {
+        showBanner("Add a short note or attach a screenshot first.", "bad");
+        return;
+      }
+      $("saveNoteBtn").disabled = true;
+      showBanner("Saving capture…");
+      try {
+        const res = await fetch("/api/capture", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, notes, imageBase64: attachedDataUrl || undefined, imageExt: attachedExt }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Upload failed (" + res.status + ")");
+        showBanner(data.harvested ? "Saved and distilled into journal." : "Capture saved locally.", "ok");
+        showResult(data);
+        $("noteBody").value = "";
+        $("noteImage").value = "";
+        setPreview("", ".png");
+      } catch (err) {
+        showBanner(err.message, "bad");
+      } finally {
+        $("saveNoteBtn").disabled = isStarter;
+      }
+    }
+
+    function stopStreams() {
+      for (const s of streams) s.getTracks().forEach((t) => t.stop());
+      streams = [];
+      if (timerId) { clearInterval(timerId); timerId = null; }
+    }
+
+    async function startRecording() {
+      if (!navigator.mediaDevices?.getDisplayMedia) {
+        showBanner("Screen recording is not supported in this browser. Use Quick note instead.", "bad");
+        return;
+      }
+      try {
+        const display = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 2, max: 5 } }, audio: false });
+        streams.push(display);
+        const tracks = [...display.getVideoTracks()];
+        try {
+          const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+          streams.push(mic);
+          tracks.push(...mic.getAudioTracks());
+        } catch {
+          // Proceed video-only if mic is denied
+        }
+        const combined = new MediaStream(tracks);
+        chunks = [];
+        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus") ? "video/webm;codecs=vp8,opus" : "video/webm";
+        recorder = new MediaRecorder(combined, { mimeType: mime });
+        recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+        recorder.onstop = async () => {
+          stopStreams();
+          $("startRecBtn").disabled = isStarter;
+          $("stopRecBtn").disabled = true;
+          const blob = new Blob(chunks, { type: "video/webm" });
+          if (!blob.size) return;
+          showBanner("Uploading recording…");
+          try {
+            const title = ($("recTitle").value.trim() || "screen-review").slice(0, 120);
+            const res = await fetch("/api/capture?title=" + encodeURIComponent(title), {
+              method: "POST",
+              headers: { "Content-Type": "video/webm" },
+              body: blob,
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || "Upload failed");
+            showBanner(data.harvested ? "Recording distilled into journal." : "Recording saved locally.", "ok");
+            showResult(data);
+          } catch (err) {
+            showBanner(err.message, "bad");
+          }
+        };
+        display.getVideoTracks()[0].addEventListener("ended", () => { if (recorder && recorder.state === "recording") recorder.stop(); });
+        seconds = 0;
+        $("recTimer").textContent = "00:00 / 01:00";
+        timerId = setInterval(() => {
+          seconds++;
+          const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
+          const ss = String(seconds % 60).padStart(2, "0");
+          $("recTimer").textContent = mm + ":" + ss + " / 01:00";
+          if (seconds >= 60 && recorder && recorder.state === "recording") recorder.stop();
+        }, 1000);
+        recorder.start(1000);
+        $("startRecBtn").disabled = true;
+        $("stopRecBtn").disabled = false;
+        showBanner("Recording… speak through what works and what should change.");
+      } catch (err) {
+        stopStreams();
+        showBanner("Could not start recording: " + err.message, "bad");
+      }
+    }
+
+    function bindEvents() {
+      $("saveNoteBtn").addEventListener("click", saveNote);
+      $("clearImgBtn").addEventListener("click", () => { $("noteImage").value = ""; setPreview("", ".png"); });
+      $("noteImage").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const ext = file.name.toLowerCase().endsWith(".webp") ? ".webp" : file.name.toLowerCase().match(/\.jpe?g$/) ? ".jpg" : ".png";
+        setPreview(await readBlobAsDataUrl(file), ext);
+      });
+      document.addEventListener("paste", async (e) => {
+        const items = e.clipboardData?.items || [];
+        for (const it of items) {
+          if (it.type.startsWith("image/")) {
+            const blob = it.getAsFile();
+            if (blob) {
+              setPreview(await readBlobAsDataUrl(blob), ".png");
+              showBanner("Pasted screenshot attached.", "ok");
+            }
+            break;
+          }
+        }
+      });
+      $("startRecBtn").addEventListener("click", startRecording);
+      $("stopRecBtn").addEventListener("click", () => { if (recorder && recorder.state === "recording") recorder.stop(); });
+    }
+
+    async function boot() {
+      bindEvents();
+      try {
+        const st = await fetch("/api/status").then((r) => r.json());
+        isStarter = Boolean(st.isStarter);
+        $("packLabel").textContent = st.packName + (isStarter ? " (starter)" : "");
+        if (isStarter) {
+          showBanner("Starter pack is read-only. Run `npx di init` in your project to save captures.");
+          $("saveNoteBtn").disabled = true;
+          $("startRecBtn").disabled = true;
+        }
+      } catch (err) {
+        showBanner(err.message, "bad");
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

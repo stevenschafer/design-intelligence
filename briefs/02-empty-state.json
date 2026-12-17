@@ -1,0 +1,27 @@
+{
+  "id": "02-empty-state",
+  "title": "Workspace Empty State",
+  "category": "empty-state",
+  "platform": "desktop",
+  "tags": ["empty-state", "onboarding", "workspace", "b2b", "desktop"],
+  "task": "Build a complete, self-contained Projects workspace view showing a first-time empty state inside a project management app.",
+  "context": "A new user just created a workspace ('Workdesk') and opened the Projects view with zero projects. Show minimal, realistic surrounding app chrome (navigation/header) alongside the empty state.",
+  "viewports": [
+    { "name": "desktop", "width": 1440, "height": 900, "isMobile": false },
+    { "name": "mobile", "width": 390, "height": 844, "isMobile": true }
+  ],
+  "requirements": [
+    "Communicate clearly that zero projects is expected (not an error) and explain what will live here.",
+    "Include a clear primary action to create the first project (clicking it opens a working inline form or native modal that adds a project and transitions out of the empty state).",
+    "Include subordinate secondary actions: 'Import from CSV' and 'Browse templates' (at least one works interactively to show 2–3 starter templates).",
+    "Include an appropriate visual treatment or preview without feeling like an error or dead page."
+  ],
+  "states": [
+    { "name": "default", "viewport": "desktop", "actions": [] },
+    { "name": "create-open", "viewport": "desktop", "actions": [
+      { "type": "click", "selector": "main button" }
+    ]},
+    { "name": "mobile", "viewport": "mobile", "actions": [] }
+  ],
+  "recordVideo": true
+}

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Design Intelligence — Seed Pack</title>
+  <style nonce="__CSP_NONCE__">
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --subtle: #eeece6;
+      --border: #d9d5ca;
+      --border-strong: #8d897d;
+      --text: #18181b;
+      --muted: #55534d;
+      --accent: #18181b;
+      --accent-ink: #ffffff;
+      --ok: #1b663e;
+      --ok-bg: #e7f4ec;
+      --warn: #854607;
+      --warn-bg: #fbf0e1;
+      --bad: #991f1f;
+      --bad-bg: #fbeaea;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light dark;
+      font-family: var(--sans);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111113;
+        --surface: #18181c;
+        --subtle: #232329;
+        --border: #2f2f38;
+        --border-strong: #5c5c6b;
+        --text: #f0efe9;
+        --muted: #a6a49c;
+        --accent: #f0efe9;
+        --accent-ink: #111113;
+        --ok: #58c285;
+        --ok-bg: #132c1e;
+        --warn: #ebb055;
+        --warn-bg: #2e220f;
+        --bad: #f27c7c;
+        --bad-bg: #321616;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-block-size: 100dvh; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45; }
+    :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+      padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: baseline; gap: 8px; margin-inline-end: 6px; }
+    .brand h1 { font-size: 15px; font-weight: 600; margin: 0; }
+    .brand-pack { font-size: 12px; color: var(--muted); }
+    nav.tabs-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+    nav.tabs-nav a {
+      text-decoration: none; font-size: 13px; font-weight: 500; color: var(--muted);
+      padding: 6px 10px; border-radius: 6px; min-block-size: 32px; display: inline-flex; align-items: center;
+    }
+    nav.tabs-nav a:hover, nav.tabs-nav a[aria-current="page"] { background: var(--subtle); color: var(--text); }
+    nav.tabs-nav a[aria-current="page"] { font-weight: 600; }
+
+    main { max-inline-size: 1120px; margin-inline: auto; padding: 20px; display: grid; gap: 18px; }
+    h2 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .banner { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; background: var(--warn-bg); color: var(--warn); }
+    .banner.ok { background: var(--ok-bg); color: var(--ok); }
+    .banner.bad { background: var(--bad-bg); color: var(--bad); }
+
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+    .card {
+      min-width: 0; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px; display: grid; gap: 10px; align-content: start;
+    }
+    .dropzone {
+      border: 1px dashed var(--border-strong); border-radius: 8px; padding: 18px 14px;
+      background: var(--subtle); display: grid; gap: 10px; text-align: center;
+    }
+    .dropzone.dragover { border-color: var(--text); background: var(--surface); }
+    .pill {
+      display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+    }
+    .pill.good { background: var(--ok-bg); color: var(--ok); }
+    .pill.avoid { background: var(--bad-bg); color: var(--bad); }
+
+    label.stack { display: grid; gap: 4px; font-size: 13px; color: var(--muted); text-align: start; }
+    input[type="text"], button {
+      font: inherit; font-size: 13px; color: var(--text); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; min-block-size: 36px;
+    }
+    input[type="file"] {
+      font: inherit; font-size: 13px; color: var(--text); max-inline-size: 100%;
+      inline-size: 100%; min-block-size: 44px; padding: 8px 0;
+    }
+    button { cursor: pointer; font-weight: 500; }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .actions-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px;
+    }
+    .check-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+    .check-label input[type="checkbox"] {
+      appearance: none;
+      flex: 0 0 auto;
+      inline-size: 24px;
+      block-size: 24px;
+      padding: 3px;
+      margin: 0;
+      border: 0;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .check-label input[type="checkbox"]::before {
+      content: "";
+      inline-size: 16px;
+      block-size: 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--surface);
+    }
+    .check-label input[type="checkbox"]:checked::before {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 3px var(--accent-ink);
+    }
+
+    .thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .thumb {
+      min-width: 0; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden; display: grid; align-content: start;
+    }
+    .thumb img { inline-size: 100%; block-size: 150px; object-fit: cover; display: block; background: var(--subtle); }
+    .thumb-meta { padding: 10px; display: grid; gap: 6px; }
+    .thumb-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .thumb-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    @media (pointer: coarse), (max-width: 720px) {
+      .topbar, main { padding-inline: 12px; }
+      input[type="text"], button, nav.tabs-nav a { font-size: 16px; min-block-size: 44px; }
+      button, nav.tabs-nav a { min-inline-size: 44px; }
+      .check-label input[type="checkbox"] { inline-size: 44px; block-size: 44px; min-inline-size: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Design Intelligence</h1>
+      <span class="brand-pack" id="packLabel">loading…</span>
+    </div>
+    <nav class="tabs-nav" aria-label="Workspace views">
+      <a href="/">Review</a>
+      <a href="/seed" aria-current="page">Seed</a>
+      <a href="/learn">Learn</a>
+      <a href="/capture">Capture</a>
+    </nav>
+  </header>
+
+  <main>
+    <div>
+      <h2>Seed your taste pack</h2>
+      <p class="muted">Drop 3–10 screenshots you admire (GOOD) alongside examples you dislike (AVOID). Contrasting pairs produce much sharper rules than good examples alone.</p>
+    </div>
+
+    <div class="banner" id="banner" hidden role="status" aria-live="polite"></div>
+
+    <section class="grid-2" aria-label="Upload anchors">
+      <div class="card">
+        <div><span class="pill good">GOOD</span></div>
+        <div class="dropzone" id="goodZone">
+          <div class="muted">Drop PNG, JPEG, or WebP screenshots here</div>
+          <label class="stack" for="goodCaption">
+            Optional note (applied to next upload)
+            <input id="goodCaption" type="text" enterkeyhint="done" placeholder="e.g. Calm spacing, crisp single-column focus">
+          </label>
+          <label class="stack" for="goodFile">
+            Choose GOOD image(s)
+            <input id="goodFile" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div><span class="pill avoid">AVOID</span></div>
+        <div class="dropzone" id="avoidZone">
+          <div class="muted">Drop PNG, JPEG, or WebP screenshots here</div>
+          <label class="stack" for="avoidCaption">
+            Optional note (applied to next upload)
+            <input id="avoidCaption" type="text" enterkeyhint="done" placeholder="e.g. Too many competing cards and low-contrast labels">
+          </label>
+          <label class="stack" for="avoidFile">
+            Choose AVOID image(s)
+            <input id="avoidFile" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="actions-bar">
+      <button type="button" class="primary" id="runSeedBtn">Synthesize taste pack</button>
+      <label class="check-label" for="applyDirect">
+        <input id="applyDirect" type="checkbox">
+        <span>Write directly to taste-rules.md (otherwise saved as a pending proposal on Learn)</span>
+      </label>
+    </section>
+
+    <section>
+      <h2 id="rawHeading">Uploaded screenshots</h2>
+      <div class="thumb-grid" id="rawGrid"></div>
+    </section>
+
+    <section>
+      <h2 id="indexedHeading">Indexed anchors</h2>
+      <div class="thumb-grid" id="indexedGrid"></div>
+    </section>
+  </main>
+
+  <script nonce="__CSP_NONCE__">
+    const $ = (id) => document.getElementById(id);
+    let isStarter = false;
+    let hasCreds = false;
+
+    function el(tag, props = {}, children = []) {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (v === undefined || v === null) continue;
+        if (k === "className") n.className = v;
+        else if (k === "textContent") n.textContent = v;
+        else if (k.startsWith("on")) n.addEventListener(k.slice(2).toLowerCase(), v);
+        else n.setAttribute(k, String(v));
+      }
+      for (const c of children) if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+      return n;
+    }
+
+    function showBanner(msg, kind = "") {
+      const b = $("banner");
+      b.hidden = !msg;
+      b.className = "banner" + (kind ? " " + kind : "");
+      b.textContent = msg;
+    }
+
+    async function api(path, init) {
+      const res = await fetch(path, init);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
+      return data;
+    }
+
+    function readAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result));
+        r.onerror = () => reject(new Error("Could not read file " + file.name));
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function uploadFiles(sentiment, files) {
+      if (!files || !files.length) return;
+      const caption = $(sentiment + "Caption").value.trim();
+      showBanner("Uploading " + files.length + " file(s)…");
+      try {
+        for (const file of Array.from(files)) {
+          const dataUrl = await readAsDataUrl(file);
+          await api("/api/seed/upload", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sentiment, filename: file.name, imageBase64: dataUrl, caption }),
+          });
+        }
+        $(sentiment + "Caption").value = "";
+        $(sentiment + "File").value = "";
+        showBanner("Uploaded " + files.length + " " + sentiment.toUpperCase() + " screenshot(s).", "ok");
+        await refresh();
+      } catch (err) {
+        showBanner(err.message, "bad");
+      }
+    }
+
+    async function removeFile(sentiment, filename) {
+      try {
+        await api("/api/seed/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sentiment, filename }),
+        });
+        await refresh();
+      } catch (err) {
+        showBanner(err.message, "bad");
+      }
+    }
+
+    function wireZone(sentiment) {
+      const zone = $(sentiment + "Zone");
+      const input = $(sentiment + "File");
+      input.addEventListener("change", () => uploadFiles(sentiment, input.files));
+      zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("dragover"); });
+      zone.addEventListener("dragleave", () => zone.classList.remove("dragover"));
+      zone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zone.classList.remove("dragover");
+        uploadFiles(sentiment, e.dataTransfer?.files);
+      });
+    }
+
+    async function refresh() {
+      const data = await api("/api/anchors");
+      const raw = data.rawFiles || [];
+      const indexed = data.anchors || [];
+      $("rawHeading").textContent = "Uploaded screenshots (" + raw.length + ")";
+      const rawGrid = $("rawGrid");
+      if (!raw.length) {
+        rawGrid.replaceChildren(el("p", { className: "muted", textContent: "No screenshots dropped yet." }));
+      } else {
+        rawGrid.replaceChildren(
+          ...raw.map((f) =>
+            el("article", { className: "thumb" }, [
+              el("img", { src: f.url, alt: f.sentiment + " screenshot " + f.filename }),
+              el("div", { className: "thumb-meta" }, [
+                el("div", { className: "thumb-row" }, [
+                  el("span", { className: "pill " + f.sentiment, textContent: f.sentiment.toUpperCase() }),
+                  el("button", {
+                    type: "button",
+                    textContent: "Remove",
+                    onClick: () => removeFile(f.sentiment, f.filename),
+                  }),
+                ]),
+                el("div", { className: "thumb-name", textContent: f.filename }),
+                f.caption ? el("div", { className: "muted", textContent: f.caption }) : null,
+              ]),
+            ])
+          )
+        );
+      }
+
+      $("indexedHeading").textContent = "Indexed anchors (" + indexed.length + ")";
+      const idxGrid = $("indexedGrid");
+      if (!indexed.length) {
+        idxGrid.replaceChildren(el("p", { className: "muted", textContent: "Click Synthesize taste pack after uploading screenshots to annotate them and draft rules." }));
+      } else {
+        idxGrid.replaceChildren(
+          ...indexed.map((a) =>
+            el("article", { className: "thumb" }, [
+              el("img", { src: a.imageUrl, alt: a.name }),
+              el("div", { className: "thumb-meta" }, [
+                el("div", { className: "thumb-row" }, [
+                  el("span", { className: "pill " + (a.sentiment === "avoid" ? "avoid" : "good"), textContent: a.sentiment.toUpperCase() }),
+                  el("span", { className: "muted", textContent: a.platform + " · " + a.ui_execution_tier }),
+                ]),
+                el("div", { className: "thumb-name", textContent: a.name }),
+                el("div", { className: "muted", textContent: a.ui_execution_summary || "" }),
+              ]),
+            ])
+          )
+        );
+      }
+      $("runSeedBtn").disabled = isStarter || !hasCreds || raw.length === 0;
+    }
+
+    async function runSeedNow() {
+      const btn = $("runSeedBtn");
+      btn.disabled = true;
+      showBanner("Analyzing screenshots and synthesizing taste rules…");
+      try {
+        const res = await api("/api/seed/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ applyDirectly: $("applyDirect").checked }),
+        });
+        showBanner(
+          "Seeded " + res.anchorCount + " anchor(s), drafted " + res.draftRuleCount + " rule(s), added " +
+          res.customQuestionCount + " custom rubric question(s). " +
+          (res.appliedDirectly ? "Updated taste-rules.md and synced skills." : "Saved pending proposal on the Learn tab."),
+          "ok"
+        );
+        await refresh();
+      } catch (err) {
+        showBanner(err.message, "bad");
+        btn.disabled = false;
+      }
+    }
+
+    async function boot() {
+      wireZone("good");
+      wireZone("avoid");
+      $("runSeedBtn").addEventListener("click", runSeedNow);
+      try {
+        const st = await api("/api/status");
+        isStarter = Boolean(st.isStarter);
+        hasCreds = Boolean(st.hasCredentials);
+        $("packLabel").textContent = st.packName + (isStarter ? " (starter)" : "");
+        if (isStarter) {
+          showBanner("Starter pack is read-only. Run `npx di init` in your project to create a writable pack.");
+          $("goodFile").disabled = true;
+          $("avoidFile").disabled = true;
+        } else if (!hasCreds) {
+          showBanner("No API credentials configured for " + st.provider + ". You can still drop screenshots now and run `npx di seed` once configured.");
+        }
+        await refresh();
+      } catch (err) {
+        showBanner(err.message, "bad");
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

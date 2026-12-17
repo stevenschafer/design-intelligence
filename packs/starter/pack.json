@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "starter",
+  "description": "A blank, opinion-free starter taste pack. Drop reference screenshots into anchors/good and anchors/avoid, then run `di seed` to synthesize your team's first rules.",
+  "extends": [],
+  "provider": "gemini",
+  "profile": "balanced",
+  "includeCraftFloor": true,
+  "includeMobileFloor": true,
+  "anchors": {
+    "maxPerPrompt": 6
+  },
+  "learn": {
+    "mode": "review",
+    "minSupport": 3,
+    "maxCoreRules": 25,
+    "autoTriggerEvery": 5
+  },
+  "designSystem": {
+    "summary": "",
+    "files": [],
+    "storybookUrl": ""
+  }
+}

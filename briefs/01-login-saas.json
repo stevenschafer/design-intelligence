@@ -1,0 +1,33 @@
+{
+  "id": "01-login-saas",
+  "title": "B2B SaaS Login Screen",
+  "category": "auth",
+  "platform": "desktop",
+  "tags": ["auth", "form", "login", "b2b", "desktop", "keyboard"],
+  "task": "Build a complete, self-contained login screen for a B2B team collaboration platform.",
+  "context": "Primary entry point for a workspace app ('Workdesk') used daily by team members and IT admins in a keyboard-heavy desktop workflow. Email/password is the primary path; SSO is available as a secondary option.",
+  "viewports": [
+    { "name": "desktop", "width": 1440, "height": 900, "isMobile": false },
+    { "name": "mobile", "width": 390, "height": 844, "isMobile": true }
+  ],
+  "requirements": [
+    "Clear visual hierarchy guiding the user through email, password, and Sign in.",
+    "Real interactive validation: submitting empty fields shows inline errors; invalid email format shows an inline error; submitting password 'wrong' shows an auth failure alert; any other valid email and password shows a signed-in confirmation state.",
+    "Include secondary actions: SSO ('Continue with SSO'), 'Forgot password', and 'Create account'.",
+    "Keyboard-first flow with logical tab order, explicit <label> elements, and Enter submission."
+  ],
+  "states": [
+    { "name": "default", "viewport": "desktop", "actions": [] },
+    { "name": "error", "viewport": "desktop", "actions": [
+      { "type": "fill", "selector": "input[type='email'], input[name*='email' i]", "value": "not-an-email" },
+      { "type": "click", "selector": "button[type='submit'], form button" }
+    ]},
+    { "name": "auth-fail", "viewport": "desktop", "actions": [
+      { "type": "fill", "selector": "input[type='email'], input[name*='email' i]", "value": "admin@workdesk.example" },
+      { "type": "fill", "selector": "input[type='password']", "value": "wrong" },
+      { "type": "click", "selector": "button[type='submit'], form button" }
+    ]},
+    { "name": "mobile", "viewport": "mobile", "actions": [] }
+  ],
+  "recordVideo": true
+}

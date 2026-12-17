@@ -1,0 +1,26 @@
+{
+  "id": "04-dense-dashboard",
+  "title": "Multi-Step Activity & Status Dashboard",
+  "category": "dashboard",
+  "platform": "desktop",
+  "tags": ["dashboard", "table", "dense", "fintech", "status", "filters"],
+  "task": "Build a complete, self-contained payout tracking and account activity dashboard for a modern operations app ('Clearpath').",
+  "context": "An operations lead is tracking an active cross-border payout (USD 12,450.00 -> EUR 11,408.20 to 'Example Supplier GmbH', currently clearing through an intermediary bank, ETA tomorrow 14:00 CET) alongside multi-currency balances and recent activity.",
+  "viewports": [
+    { "name": "desktop", "width": 1440, "height": 900, "isMobile": false },
+    { "name": "mobile", "width": 390, "height": 844, "isMobile": true }
+  ],
+  "requirements": [
+    "Show: (1) compact multi-currency balance summary (USD, EUR, GBP) with a primary 'New payout' action, (2) active payout tracker showing step-by-step progress and which party owns each stage (You -> Clearpath -> Intermediary Bank -> Recipient Bank), fee & FX rate, and a subordinate 'Cancel payout' action, (3) filterable recent activity list (All, In, Out, Pending) with at least 8 realistic rows and search input.",
+    "Clicking a filter button or typing in search updates the list; an unmatched search shows a clear empty-filter state; clicking 'Cancel payout' updates status via a confirmation step.",
+    "Responsive at 390px mobile without horizontal overflow."
+  ],
+  "states": [
+    { "name": "default", "viewport": "desktop", "actions": [] },
+    { "name": "filtered-empty", "viewport": "desktop", "actions": [
+      { "type": "fill", "selector": "input[type='search'], input[placeholder*='search' i], input[placeholder*='filter' i]", "value": "zzzz-no-match" }
+    ]},
+    { "name": "mobile", "viewport": "mobile", "actions": [] }
+  ],
+  "recordVideo": true
+}

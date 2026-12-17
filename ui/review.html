@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Design Intelligence — Blind Review</title>
+  <style nonce="__CSP_NONCE__">
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --subtle: #eeece6;
+      --border: #d9d5ca;
+      --border-strong: #9f9b8f;
+      --text: #18181b;
+      --muted: #55534d;
+      --accent: #18181b;
+      --accent-ink: #ffffff;
+      --ok: #1b663e;
+      --ok-bg: #e7f4ec;
+      --ok-ink: #ffffff;
+      --warn: #854607;
+      --warn-bg: #fbf0e1;
+      --bad: #991f1f;
+      --bad-bg: #fbeaea;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light dark;
+      font-family: var(--sans);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111113;
+        --surface: #18181c;
+        --subtle: #232329;
+        --border: #2f2f38;
+        --border-strong: #585866;
+        --text: #f0efe9;
+        --muted: #a6a49c;
+        --accent: #f0efe9;
+        --accent-ink: #111113;
+        --ok: #58c285;
+        --ok-bg: #132c1e;
+        --ok-ink: #0c1f14;
+        --warn: #ebb055;
+        --warn-bg: #2e220f;
+        --bad: #f27c7c;
+        --bad-bg: #321616;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-block-size: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    a { color: var(--text); }
+    :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 10px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-inline-end: 6px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+    .brand-pack { font-size: 12px; color: var(--muted); }
+    nav.tabs-nav { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    nav.tabs-nav a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 6px;
+      min-block-size: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    nav.tabs-nav a:hover { background: var(--subtle); color: var(--text); }
+    nav.tabs-nav a[aria-current="page"] { background: var(--subtle); color: var(--text); font-weight: 600; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill.bad { background: var(--bad-bg); color: var(--bad); }
+    .pill.neutral { background: var(--subtle); color: var(--text); }
+    .spacer { flex: 1; min-inline-size: 8px; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .field-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+    input, select, button {
+      font: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      min-block-size: 34px;
+    }
+    select#runSelect { min-inline-size: 180px; max-inline-size: 100%; }
+    input#reviewerInput { inline-size: 132px; }
+    button { cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    button:hover:not(:disabled) { border-color: var(--border-strong); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    button.primary:hover:not(:disabled) { opacity: 0.9; }
+    button.picked { background: var(--ok); color: var(--ok-ink); border-color: var(--ok); }
+    button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    kbd {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.primary kbd, button.picked kbd {
+      background: transparent;
+      color: currentColor;
+      border-color: currentColor;
+    }
+
+    main {
+      padding: 16px 20px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+      min-width: 0;
+    }
+    .banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--warn-bg);
+      color: var(--warn);
+      font-size: 13px;
+    }
+    .banner.info { background: var(--surface); color: var(--text); }
+    .banner.ok { background: var(--ok-bg); color: var(--ok); }
+    .banner.bad { background: var(--bad-bg); color: var(--bad); }
+
+    .pair-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px 16px;
+    }
+    .pair-title { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+    .card {
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: grid;
+      align-content: start;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--subtle);
+    }
+    .card-head strong { font-size: 13px; font-weight: 600; }
+    .card-body { padding: 12px; min-width: 0; }
+    .card-body img {
+      display: block;
+      max-inline-size: 100%;
+      block-size: auto;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+    }
+    .card-body video {
+      display: block;
+      inline-size: 100%;
+      max-block-size: 680px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #000;
+    }
+    .iframe-wrap { inline-size: 100%; overflow: auto; }
+    .iframe-wrap.mobile { max-inline-size: 390px; margin-inline: auto; }
+    .iframe-wrap iframe {
+      display: block;
+      inline-size: 100%;
+      min-block-size: 640px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #ffffff;
+    }
+    .empty-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 28px 24px;
+      max-inline-size: 620px;
+    }
+    .empty-card h2 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+    .empty-card p { margin: 0 0 10px; color: var(--muted); }
+    .code-line {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--subtle);
+      padding: 8px 10px;
+      border-radius: 6px;
+      overflow-x: auto;
+      display: block;
+    }
+
+    .reveal-panel {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+    .reveal-box {
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 6px;
+      align-content: start;
+    }
+    .reveal-box h3 { font-size: 13px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .reveal-list { margin: 0; padding-inline-start: 18px; font-size: 13px; display: grid; gap: 4px; }
+    .audit-list { display: grid; gap: 8px; }
+    .audit-item { padding: 8px 10px; border-radius: 6px; background: var(--subtle); font-size: 13px; }
+    .audit-item.fail { background: var(--bad-bg); color: var(--bad); }
+    .audit-item.warn { background: var(--warn-bg); color: var(--warn); }
+    .audit-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-block-end: 8px; }
+
+    footer.voter {
+      position: sticky;
+      inset-block-end: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 20px;
+      display: grid;
+      gap: 6px;
+    }
+    .voter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    input#reasonInput { flex: 1; min-inline-size: 200px; }
+    .status-line { font-size: 13px; color: var(--muted); }
+    .status-line.error { color: var(--bad); }
+
+    dialog {
+      max-inline-size: min(680px, calc(100vw - 24px));
+      inline-size: 100%;
+      max-block-size: calc(100dvh - 32px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 0;
+    }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgb(0 0 0 / 0.45);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dlg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dlg-head h2 { font-size: 15px; margin: 0; }
+    .dlg-body { padding: 16px; overflow-y: auto; max-block-size: calc(100dvh - 110px); display: grid; gap: 12px; }
+    table.tbl { inline-size: 100%; border-collapse: collapse; font-size: 13px; }
+    table.tbl th, table.tbl td { text-align: start; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    table.tbl th { color: var(--muted); font-weight: 500; }
+
+    @media (pointer: coarse), (max-width: 720px) {
+      .topbar, .controls, main, footer.voter { padding-inline: 12px; }
+      input, select, button, nav.tabs-nav a { font-size: 16px; min-block-size: 44px; }
+      button, nav.tabs-nav a { min-inline-size: 44px; }
+      .brand-pack, .code-line, .muted, .field-inline, .status-line { font-size: 14px; }
+      select#runSelect { inline-size: 100%; }
+      input#reviewerInput { inline-size: 150px; }
+      kbd { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <header class="topbar">
+      <div class="brand">
+        <h1>Design Intelligence</h1>
+        <span class="brand-pack" id="packLabel">loading…</span>
+      </div>
+      <nav class="tabs-nav" aria-label="Workspace views">
+        <a href="/" aria-current="page">Review</a>
+        <a href="/seed">Seed</a>
+        <a href="/learn" id="learnNav">Learn</a>
+        <a href="/capture">Capture</a>
+      </nav>
+      <span class="spacer"></span>
+      <button type="button" id="resultsBtn">Results</button>
+      <button type="button" id="exportBtn" disabled>Export offline</button>
+      <button type="button" id="helpBtn" aria-label="Keyboard shortcuts">?</button>
+    </header>
+    <div class="controls" aria-label="Run controls">
+      <label class="field-inline" for="runSelect">
+        Run
+        <select id="runSelect" aria-label="Select run"></select>
+      </label>
+      <label class="field-inline" for="reviewerInput">
+        Reviewer
+        <input id="reviewerInput" type="text" autocomplete="off" enterkeyhint="done" placeholder="your-handle">
+      </label>
+      <span class="muted" id="progressLabel"></span>
+      <span class="spacer"></span>
+      <button type="button" id="prevBtn" disabled>Prev</button>
+      <button type="button" id="nextBtn" disabled>Next</button>
+    </div>
+  </div>
+
+  <main>
+    <div class="banner" id="topBanner" hidden role="status"></div>
+
+    <section class="empty-card" id="emptyState" hidden>
+      <h2>No benchmark runs yet</h2>
+      <p>Run a blind comparison or live-URL compare first, then refresh this page to pick winners without knowing which candidate is which.</p>
+      <code class="code-line">npx di benchmark --briefs 01,02,05</code>
+      <p>Or seed your taste pack first on the <a href="/seed">Seed</a> tab.</p>
+    </section>
+
+    <section class="pair-head" id="pairBar" hidden>
+      <div>
+        <h2 class="pair-title" id="pairTitle"></h2>
+        <div class="muted" id="pairTask"></div>
+      </div>
+      <div class="view-tabs" id="viewTabs" role="group" aria-label="Candidate view"></div>
+    </section>
+
+    <section class="stage" id="stage" aria-label="Side-by-side candidates"></section>
+
+    <section class="reveal-panel" id="revealPanel" hidden aria-label="Post-vote reveal"></section>
+  </main>
+
+  <footer class="voter" id="voterBar" hidden>
+    <div class="voter-row">
+      <label for="reasonInput">Why?</label>
+      <input id="reasonInput" type="text" autocomplete="off" enterkeyhint="done" placeholder="One-line reason for your pick (e.g. calmer spacing, clearer primary action)">
+      <button type="button" class="primary" id="pickABtn">Pick A <kbd>A</kbd></button>
+      <button type="button" id="tieBtn">Tie <kbd>T</kbd></button>
+      <button type="button" class="primary" id="pickBBtn">Pick B <kbd>B</kbd></button>
+    </div>
+    <div class="status-line" id="statusLine" aria-live="polite">Blind mode active — pick A, B, or Tie to reveal labels, DOM audits, and team votes.</div>
+  </footer>
+
+  <dialog id="resultsDialog" closedby="any" aria-labelledby="resultsTitle">
+    <div class="dlg-head">
+      <h2 id="resultsTitle">Preferences &amp; Results</h2>
+      <button type="button" data-close-dialog>Close</button>
+    </div>
+    <div class="dlg-body" id="resultsBody"></div>
+  </dialog>
+
+  <dialog id="helpDialog" closedby="any" aria-labelledby="helpTitle">
+    <div class="dlg-head">
+      <h2 id="helpTitle">Keyboard shortcuts</h2>
+      <button type="button" data-close-dialog>Close</button>
+    </div>
+    <div class="dlg-body">
+      <table class="tbl">
+        <thead><tr><th>Key</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>A</kbd> / <kbd>B</kbd> / <kbd>T</kbd></td><td>Pick A, Pick B, or Tie</td></tr>
+          <tr><td><kbd>J</kbd> / <kbd>←</kbd></td><td>Previous pair</td></tr>
+          <tr><td><kbd>K</kbd> / <kbd>→</kbd></td><td>Next pair</td></tr>
+          <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Switch view tab</td></tr>
+          <tr><td><kbd>?</kbd></td><td>Toggle this dialog</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </dialog>
+
+  <script nonce="__CSP_NONCE__">
+    const $ = (id) => document.getElementById(id);
+    const state = {
+      status: null,
+      runs: [],
+      run: null,
+      pairIndex: 0,
+      viewMode: "",
+      reviewer: "",
+      saving: false,
+      draftReasons: new Map(),
+      lastExport: null,
+    };
+
+    function el(tag, props = {}, children = []) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (v === undefined || v === null) continue;
+        if (k === "className") node.className = v;
+        else if (k === "textContent") node.textContent = v;
+        else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
+        else node.setAttribute(k, String(v));
+      }
+      for (const c of children) {
+        if (c === undefined || c === null) continue;
+        node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+      }
+      return node;
+    }
+
+    function fileUrl(relPath) {
+      return "/files/" + String(relPath).split("/").map(encodeURIComponent).join("/");
+    }
+
+    async function api(path, init) {
+      const res = await fetch(path, init);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
+      return data;
+    }
+
+    function setStatus(msg, isError = false) {
+      const line = $("statusLine");
+      line.textContent = msg;
+      line.classList.toggle("error", Boolean(isError));
+    }
+
+    function updateLearnBadge(unprocessed, pending, triggerEvery) {
+      const nav = $("learnNav");
+      nav.replaceChildren(document.createTextNode("Learn"));
+      const total = (unprocessed?.votes || 0) + (unprocessed?.journal || 0);
+      if (pending > 0) {
+        nav.appendChild(el("span", { className: "pill", textContent: String(pending) }));
+      } else if (total >= (triggerEvery || 5)) {
+        nav.appendChild(el("span", { className: "pill neutral", textContent: String(total) }));
+      }
+    }
+
+    function currentPair() {
+      if (!state.run || !state.run.pairs.length) return null;
+      return state.run.pairs[state.pairIndex] || state.run.pairs[0];
+    }
+
+    function availableModes(pair) {
+      const modes = [];
+      const statesA = pair.slotA.render.states || [];
+      statesA.forEach((st, idx) => {
+        modes.push({ id: "s:" + idx, label: st.name + (statesA.length > 2 ? "" : "") });
+      });
+      if (pair.slotA.htmlPath || pair.slotB.htmlPath) {
+        modes.push({ id: "live:desktop", label: "Live (desktop)" });
+        modes.push({ id: "live:mobile", label: "Live (mobile)" });
+      }
+      if (pair.slotA.render.videoPath || pair.slotB.render.videoPath) {
+        modes.push({ id: "video", label: "Video" });
+      }
+      if (pair.revealed) {
+        modes.push({ id: "audit", label: "DOM audit" });
+      }
+      return modes;
+    }
+
+    function renderAuditView(slot) {
+      const audit = slot.render.audit;
+      if (!audit) return el("p", { className: "muted", textContent: "Audit hidden until you vote." });
+      const wrap = el("div", { className: "audit-list" });
+      const meta = el("div", { className: "audit-meta" }, [
+        el("span", {
+          className: "pill " + (audit.passed ? "ok" : "bad"),
+          textContent: audit.passed ? "DOM pass" : "DOM fail (" + audit.failCount + ")",
+        }),
+        el("span", { className: "pill warn", textContent: audit.warnCount + " warn" }),
+        el("span", { className: "pill neutral", textContent: audit.infoCount + " info" }),
+      ]);
+      wrap.appendChild(meta);
+
+      for (const vp of audit.viewports || []) {
+        wrap.appendChild(
+          el("strong", { textContent: vp.viewport + " (" + vp.width + "×" + vp.height + ") — " + vp.distinctTypeStyles + " type styles" })
+        );
+        if (!vp.findings || vp.findings.length === 0) {
+          wrap.appendChild(el("div", { className: "audit-item", textContent: "No findings." }));
+          continue;
+        }
+        for (const f of vp.findings) {
+          const item = el("div", { className: "audit-item " + f.severity }, [
+            el("strong", { textContent: "[" + f.severity.toUpperCase() + "] " + f.rule + ": " }),
+            document.createTextNode(f.message),
+          ]);
+          if (f.detail) item.appendChild(el("div", { className: "muted", textContent: f.detail }));
+          wrap.appendChild(item);
+        }
+      }
+
+      if (slot.decisions) {
+        wrap.appendChild(el("strong", { textContent: "Rubric (" + slot.decisions.model + ")" }));
+        wrap.appendChild(
+          el("div", {
+            className: "audit-item",
+            textContent:
+              "UI tier: " + (slot.decisions.uiExecutionTier || "n/a") +
+              " · " + slot.decisions.passCount + " pass / " + slot.decisions.failCount + " fail" +
+              (slot.decisions.needsHumanReview ? " · flagged for human review" : ""),
+          })
+        );
+      }
+      return wrap;
+    }
+
+    function renderSlotCard(slotKey, slot, pair) {
+      const card = el("article", { className: "card" });
+      const head = el("div", { className: "card-head" });
+      const left = el("strong", {
+        textContent: pair.revealed ? "Candidate " + slotKey + " — " + slot.label : "Candidate " + slotKey,
+      });
+      head.appendChild(left);
+      if (pair.revealed) {
+        const pills = el("div", { className: "view-tabs" });
+        if (slot.render.audit) {
+          pills.appendChild(
+            el("span", {
+              className: "pill " + (slot.render.audit.passed ? "ok" : "bad"),
+              textContent: slot.render.audit.passed
+                ? "DOM pass (" + slot.render.audit.warnCount + " warn)"
+                : "DOM fail (" + slot.render.audit.failCount + ")",
+            })
+          );
+        }
+        if (slot.model) pills.appendChild(el("span", { className: "pill neutral", textContent: slot.model }));
+        head.appendChild(pills);
+      }
+      card.appendChild(head);
+
+      const body = el("div", { className: "card-body" });
+      if (state.viewMode === "audit") {
+        body.appendChild(renderAuditView(slot));
+      } else if (state.viewMode === "live:desktop" || state.viewMode === "live:mobile") {
+        if (!slot.htmlPath) {
+          body.appendChild(el("p", { className: "muted", textContent: "No local HTML artifact for this candidate." }));
+        } else {
+          const wrap = el("div", {
+            className: "iframe-wrap" + (state.viewMode === "live:mobile" ? " mobile" : ""),
+          });
+          const frame = document.createElement("iframe");
+          frame.src = fileUrl(slot.htmlPath);
+          frame.sandbox = "allow-scripts allow-forms";
+          frame.referrerPolicy = "no-referrer";
+          frame.title = "Live preview of Candidate " + slotKey;
+          wrap.appendChild(frame);
+          body.appendChild(wrap);
+        }
+      } else if (state.viewMode === "video") {
+        if (!slot.render.videoPath) {
+          body.appendChild(el("p", { className: "muted", textContent: "No walkthrough video recorded." }));
+        } else {
+          const vid = el("video", { controls: "", preload: "metadata", src: fileUrl(slot.render.videoPath) });
+          body.appendChild(vid);
+        }
+      } else {
+        const idx = Number(state.viewMode.slice(2)) || 0;
+        const st = (slot.render.states || [])[idx] || (slot.render.states || [])[0];
+        if (!st) {
+          body.appendChild(el("p", { className: "muted", textContent: "No screenshot captured." }));
+        } else {
+          body.appendChild(
+            el("img", {
+              src: fileUrl(st.screenshotPath),
+              alt: "Candidate " + slotKey + " — " + st.name + " (" + st.viewport + ")",
+            })
+          );
+        }
+      }
+      card.appendChild(body);
+      return card;
+    }
+
+    function renderRevealPanel(pair) {
+      const panel = $("revealPanel");
+      if (!pair || !pair.revealed) {
+        panel.hidden = true;
+        panel.replaceChildren();
+        return;
+      }
+      panel.hidden = false;
+      const children = [];
+
+      const idBox = el("div", { className: "reveal-box" }, [
+        el("h3", { textContent: "Revealed identities" }),
+        el("div", { textContent: "A: " + pair.slotA.label + (pair.slotA.direction ? " — " + pair.slotA.direction : "") }),
+        el("div", { textContent: "B: " + pair.slotB.label + (pair.slotB.direction ? " — " + pair.slotB.direction : "") }),
+        el("div", {
+          className: "muted",
+          textContent: pair.myPick
+            ? "Your pick: " + (pair.myPick.winnerSlot === "tie" ? "Tie" : pair.myPick.winnerSlot + " (" + pair.myPick.winnerLabel + ")")
+            : "Revealed because all pairs are completed.",
+        }),
+      ]);
+      children.push(idBox);
+
+      if (pair.autoJudge) {
+        const j = pair.autoJudge;
+        const jWinner = j.winner === "A" ? pair.slotA.label : j.winner === "B" ? pair.slotB.label : "tie";
+        const box = el("div", { className: "reveal-box" }, [
+          el("h3", {}, [
+            document.createTextNode("Pairwise auto-judge "),
+            el("span", { className: "pill neutral", textContent: jWinner + " · " + j.confidence }),
+          ]),
+          el("div", { className: "muted", textContent: j.model + (j.positionConsistent === false ? " · order-inconsistent" : "") }),
+          el("div", { textContent: j.summary }),
+        ]);
+        if (j.decisiveDifferences && j.decisiveDifferences.length) {
+          box.appendChild(el("ul", { className: "reveal-list" }, j.decisiveDifferences.map((d) => el("li", { textContent: d }))));
+        }
+        children.push(box);
+      }
+
+      if (pair.teamSummary && pair.teamSummary.totalVotes > 1) {
+        const ts = pair.teamSummary;
+        const pct = Math.round((ts.agreementRatio || 0) * 100);
+        const box = el("div", { className: "reveal-box" }, [
+          el("h3", {}, [
+            document.createTextNode("Team consensus "),
+            el("span", {
+              className: "pill " + (ts.status === "tension" ? "warn" : "ok"),
+              textContent: ts.status === "tension" ? "Taste tension (" + pct + "%)" : "Consensus (" + pct + "%)",
+            }),
+          ]),
+          el("div", {
+            className: "muted",
+            textContent:
+              Object.entries(ts.votesByLabel).map(([k, v]) => k + ": " + v).join(" · ") +
+              (ts.ties ? " · tie: " + ts.ties : ""),
+          }),
+          el(
+            "ul",
+            { className: "reveal-list" },
+            ts.votes.map((v) =>
+              el("li", {
+                textContent: v.reviewer + " -> " + (v.winnerSlot === "tie" ? "tie" : v.winnerLabel) + (v.reason ? " (" + v.reason + ")" : ""),
+              })
+            )
+          ),
+        ]);
+        children.push(box);
+      }
+
+      panel.replaceChildren(...children);
+    }
+
+    function renderRunSelect() {
+      const sel = $("runSelect");
+      sel.replaceChildren();
+      if (!state.runs.length) {
+        sel.appendChild(el("option", { value: "", textContent: "No runs found" }));
+        sel.disabled = true;
+        return;
+      }
+      sel.disabled = false;
+      for (const r of state.runs) {
+        sel.appendChild(
+          el("option", {
+            value: r.runId,
+            textContent: r.runId + " (" + r.pickedCount + "/" + r.pairCount + ")",
+          })
+        );
+      }
+      if (state.run) sel.value = state.run.runId;
+    }
+
+    function render() {
+      renderRunSelect();
+      const pair = currentPair();
+      const hasPairs = Boolean(pair);
+      $("emptyState").hidden = hasPairs;
+      $("pairBar").hidden = !hasPairs;
+      $("voterBar").hidden = !hasPairs;
+      $("exportBtn").disabled = !state.run;
+
+      if (!hasPairs) {
+        $("stage").replaceChildren();
+        $("revealPanel").hidden = true;
+        $("revealPanel").replaceChildren();
+        $("progressLabel").textContent = "";
+        $("prevBtn").disabled = true;
+        $("nextBtn").disabled = true;
+        return;
+      }
+
+      const tally = state.run.tally;
+      $("progressLabel").textContent =
+        "Pair " + (state.pairIndex + 1) + "/" + state.run.pairs.length + " · " + tally.picked + " picked by " + state.reviewer;
+      $("prevBtn").disabled = state.pairIndex <= 0;
+      $("nextBtn").disabled = state.pairIndex >= state.run.pairs.length - 1;
+
+      $("pairTitle").textContent = pair.briefId + ": " + pair.briefTitle;
+      $("pairTask").textContent = pair.briefTask;
+
+      const modes = availableModes(pair);
+      if (!modes.some((m) => m.id === state.viewMode)) {
+        state.viewMode = modes[0] ? modes[0].id : "";
+      }
+      const tabs = $("viewTabs");
+      tabs.replaceChildren(
+        ...modes.map((m) =>
+          el("button", {
+            type: "button",
+            "aria-pressed": String(m.id === state.viewMode),
+            textContent: m.label,
+            onClick: () => {
+              state.viewMode = m.id;
+              render();
+            },
+          })
+        )
+      );
+
+      $("stage").replaceChildren(
+        renderSlotCard("A", pair.slotA, pair),
+        renderSlotCard("B", pair.slotB, pair)
+      );
+
+      renderRevealPanel(pair);
+
+      const key = state.run.runId + "::" + pair.pairId;
+      const savedReason = pair.myPick ? pair.myPick.reason : "";
+      const draft = state.draftReasons.has(key) ? state.draftReasons.get(key) : savedReason;
+      const reasonInput = $("reasonInput");
+      if (reasonInput.value !== draft) reasonInput.value = draft;
+
+      const pick = pair.myPick;
+      $("pickABtn").classList.toggle("picked", Boolean(pick && pick.winnerSlot === "A"));
+      $("pickBBtn").classList.toggle("picked", Boolean(pick && pick.winnerSlot === "B"));
+      $("tieBtn").classList.toggle("picked", Boolean(pick && pick.winnerSlot === "tie"));
+      $("pickABtn").disabled = state.saving || Boolean(state.status?.isStarter);
+      $("pickBBtn").disabled = state.saving || Boolean(state.status?.isStarter);
+      $("tieBtn").disabled = state.saving || Boolean(state.status?.isStarter);
+
+      if (!state.saving) {
+        if (pick) {
+          setStatus(
+            "Saved vote by " + pick.reviewer + ": " +
+            (pick.winnerSlot === "tie" ? "Tie" : "Candidate " + pick.winnerSlot + " (" + pick.winnerLabel + ")") +
+            ". You can re-pick to update."
+          );
+        } else if (state.status?.isStarter) {
+          setStatus("Starter pack is read-only. Run `npx di init` in your project to save votes.", true);
+        } else {
+          setStatus("Blind mode active — pick A, B, or Tie to reveal labels, DOM audits, and team votes.");
+        }
+      }
+    }
+
+    async function loadRun(runId) {
+      if (!runId) {
+        state.run = null;
+        render();
+        return;
+      }
+      const data = await api("/api/run/" + encodeURIComponent(runId) + "?reviewer=" + encodeURIComponent(state.reviewer));
+      const sameRun = state.run && state.run.runId === data.runId;
+      state.run = data;
+      if (!sameRun) state.pairIndex = 0;
+      else if (state.pairIndex >= data.pairs.length) state.pairIndex = Math.max(0, data.pairs.length - 1);
+      render();
+    }
+
+    async function refreshRuns(preferredRunId) {
+      const data = await api("/api/runs?reviewer=" + encodeURIComponent(state.reviewer));
+      state.runs = data.runs || [];
+      const target =
+        (preferredRunId && state.runs.some((r) => r.runId === preferredRunId) && preferredRunId) ||
+        (state.run && state.runs.some((r) => r.runId === state.run.runId) && state.run.runId) ||
+        (state.runs[0] && state.runs[0].runId) ||
+        "";
+      await loadRun(target);
+    }
+
+    async function submitPick(slot) {
+      const pair = currentPair();
+      if (!pair || state.saving) return;
+      state.saving = true;
+      render();
+      setStatus("Saving pick…");
+      try {
+        const reason = $("reasonInput").value.trim();
+        const res = await api("/api/pick", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            runId: state.run.runId,
+            pairId: pair.pairId,
+            reviewer: state.reviewer,
+            winnerSlot: slot,
+            reason,
+          }),
+        });
+        pair.revealed = true;
+        pair.myPick = res.record;
+        pair.slotA.label = res.slotALabel;
+        pair.slotB.label = res.slotBLabel;
+        pair.slotA.model = res.slotAModel;
+        pair.slotB.model = res.slotBModel;
+        pair.slotA.direction = res.slotADirection;
+        pair.slotB.direction = res.slotBDirection;
+        pair.slotA.render.audit = res.slotAAudit;
+        pair.slotB.render.audit = res.slotBAudit;
+        pair.slotA.decisions = res.slotADecisions;
+        pair.slotB.decisions = res.slotBDecisions;
+        pair.autoJudge = res.autoJudge;
+        pair.teamSummary = res.teamSummary;
+        state.run.tally = res.tally;
+        state.draftReasons.set(state.run.runId + "::" + pair.pairId, reason);
+        const runSummary = state.runs.find((r) => r.runId === state.run.runId);
+        if (runSummary) runSummary.pickedCount = res.tally.picked;
+        if (res.unprocessed && state.status) {
+          state.status.unprocessed = res.unprocessed;
+          updateLearnBadge(res.unprocessed, state.status.pendingProposals, state.status.learn?.autoTriggerEvery);
+        }
+        state.saving = false;
+        render();
+      } catch (err) {
+        state.saving = false;
+        render();
+        setStatus("Could not save vote: " + err.message, true);
+      }
+    }
+
+    async function openResults() {
+      const body = $("resultsBody");
+      body.replaceChildren(el("p", { className: "muted", textContent: "Loading…" }));
+      $("resultsDialog").showModal();
+      try {
+        const [mine, all] = await Promise.all([
+          api("/api/preferences?reviewer=" + encodeURIComponent(state.reviewer)),
+          api("/api/preferences"),
+        ]);
+        const nodes = [];
+        if (state.run) {
+          const t = state.run.tally;
+          nodes.push(el("h3", { textContent: "Current run (" + state.reviewer + ")" }));
+          nodes.push(
+            el("p", {
+              textContent:
+                t.picked + "/" + t.total + " picked — " +
+                (Object.entries(t.byLabel).map(([k, v]) => k + ": " + v).join(", ") || "no decisive picks yet") +
+                (t.ties ? ", ties: " + t.ties : ""),
+            })
+          );
+        }
+        if (state.lastExport) {
+          nodes.push(
+            el("div", { className: "banner ok" }, [
+              el("strong", { textContent: "Last offline export (" + state.lastExport.pairCount + " pairs): " }),
+              el("div", { textContent: "Share folder (no labels): " + state.lastExport.shareDir }),
+              el("div", { textContent: "Private key (keep local): " + state.lastExport.keyPath }),
+            ])
+          );
+        }
+        nodes.push(el("h3", { textContent: "All-time pack totals (" + all.allTeamVotes + " votes across " + all.reviewers.length + " reviewer(s))" }));
+        nodes.push(
+          el("p", {
+            textContent:
+              "Your votes (" + mine.totalVotes + "): " +
+              (Object.entries(mine.winsByLabel).map(([k, v]) => k + ": " + v).join(", ") || "none") +
+              (mine.ties ? ", ties: " + mine.ties : ""),
+          })
+        );
+        if (all.recent.length) {
+          const tbl = el("table", { className: "tbl" }, [
+            el("thead", {}, [el("tr", {}, ["Brief", "Reviewer", "Winner", "Reason"].map((h) => el("th", { textContent: h })))]),
+            el(
+              "tbody",
+              {},
+              all.recent.map((v) =>
+                el("tr", {}, [
+                  el("td", { textContent: v.briefId }),
+                  el("td", { textContent: v.reviewer }),
+                  el("td", { textContent: v.winnerSlot === "tie" ? "tie" : v.winnerLabel }),
+                  el("td", { textContent: v.reason || "—" }),
+                ])
+              )
+            ),
+          ]);
+          nodes.push(tbl);
+        }
+        body.replaceChildren(...nodes);
+      } catch (err) {
+        body.replaceChildren(el("p", { className: "banner bad", textContent: err.message }));
+      }
+    }
+
+    async function exportOffline() {
+      if (!state.run) return;
+      const btn = $("exportBtn");
+      btn.disabled = true;
+      setStatus("Exporting offline blind bundle…");
+      try {
+        const res = await api("/api/export/" + encodeURIComponent(state.run.runId), { method: "POST" });
+        state.lastExport = res;
+        setStatus("Exported " + res.pairCount + " pairs -> share: " + res.shareDir + " (key kept at " + res.keyPath + ")");
+        await openResults();
+      } catch (err) {
+        setStatus("Export failed: " + err.message, true);
+      } finally {
+        btn.disabled = !state.run;
+      }
+    }
+
+    function bindEvents() {
+      $("runSelect").addEventListener("change", (e) => loadRun(e.target.value).catch((err) => setStatus(err.message, true)));
+      $("reviewerInput").addEventListener("change", () => {
+        const cleaned = $("reviewerInput").value.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, "-") || "reviewer";
+        state.reviewer = cleaned;
+        $("reviewerInput").value = cleaned;
+        try { localStorage.setItem("di.reviewer", cleaned); } catch {}
+        refreshRuns().catch((err) => setStatus(err.message, true));
+      });
+      $("reasonInput").addEventListener("input", () => {
+        const pair = currentPair();
+        if (pair && state.run) state.draftReasons.set(state.run.runId + "::" + pair.pairId, $("reasonInput").value);
+      });
+      $("prevBtn").addEventListener("click", () => { if (state.pairIndex > 0) { state.pairIndex--; render(); } });
+      $("nextBtn").addEventListener("click", () => { if (state.run && state.pairIndex < state.run.pairs.length - 1) { state.pairIndex++; render(); } });
+      $("pickABtn").addEventListener("click", () => submitPick("A"));
+      $("pickBBtn").addEventListener("click", () => submitPick("B"));
+      $("tieBtn").addEventListener("click", () => submitPick("tie"));
+      $("resultsBtn").addEventListener("click", openResults);
+      $("exportBtn").addEventListener("click", exportOffline);
+      $("helpBtn").addEventListener("click", () => $("helpDialog").showModal());
+      document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
+        btn.addEventListener("click", () => btn.closest("dialog")?.close());
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || e.target?.isContentEditable) return;
+        if (document.querySelector("dialog[open]")) return;
+        if (e.key === "a" || e.key === "A") { e.preventDefault(); submitPick("A"); }
+        else if (e.key === "b" || e.key === "B") { e.preventDefault(); submitPick("B"); }
+        else if (e.key === "t" || e.key === "T") { e.preventDefault(); submitPick("tie"); }
+        else if (e.key === "ArrowLeft" || e.key === "j" || e.key === "J") { if (state.pairIndex > 0) { state.pairIndex--; render(); } }
+        else if (e.key === "ArrowRight" || e.key === "k" || e.key === "K") { if (state.run && state.pairIndex < state.run.pairs.length - 1) { state.pairIndex++; render(); } }
+        else if (e.key === "?") { e.preventDefault(); $("helpDialog").showModal(); }
+        else if (/^[1-9]$/.test(e.key)) {
+          const pair = currentPair();
+          if (!pair) return;
+          const modes = availableModes(pair);
+          const pickMode = modes[Number(e.key) - 1];
+          if (pickMode) { state.viewMode = pickMode.id; render(); }
+        }
+      });
+    }
+
+    async function boot() {
+      bindEvents();
+      try {
+        state.status = await api("/api/status");
+        $("packLabel").textContent = state.status.packName + (state.status.isStarter ? " (starter)" : "");
+        updateLearnBadge(state.status.unprocessed, state.status.pendingProposals, state.status.learn?.autoTriggerEvery);
+        if (state.status.isStarter) {
+          const b = $("topBanner");
+          b.hidden = false;
+          b.textContent = "Viewing the bundled starter pack (read-only). Run `npx di init` in your project to save votes and evolve your own pack.";
+        }
+        let stored = "";
+        try { stored = localStorage.getItem("di.reviewer") || ""; } catch {}
+        state.reviewer = stored || state.status.defaultReviewer || "reviewer";
+        $("reviewerInput").value = state.reviewer;
+        await refreshRuns(state.status.runHint);
+      } catch (err) {
+        const b = $("topBanner");
+        b.hidden = false;
+        b.className = "banner bad";
+        b.textContent = "Failed to initialize: " + err.message;
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

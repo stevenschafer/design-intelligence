@@ -1,0 +1,28 @@
+{
+  "id": "03-delete-confirm",
+  "title": "Destructive Deletion Dialog",
+  "category": "dialog",
+  "platform": "desktop",
+  "tags": ["dialog", "modal", "destructive", "confirmation", "settings"],
+  "task": "Build a complete, self-contained project settings page with a destructive confirmation dialog for deleting a project.",
+  "context": "An admin clicked 'Delete project' on 'Q4 Billing Migration', which contains 47 tasks, 12 team members, and 3 months of activity history. Render the modal dialog open on initial load above a dimmed project-settings page with a trigger to reopen it after closing.",
+  "viewports": [
+    { "name": "desktop", "width": 1440, "height": 900, "isMobile": false },
+    { "name": "mobile", "width": 390, "height": 844, "isMobile": true }
+  ],
+  "requirements": [
+    "Use a native <dialog> modal opened via showModal() layered over a dimmed settings screen with a 'Delete project' button to reopen it.",
+    "State the exact, irreversible consequences: 47 tasks, 12 team members losing access, and 3 months of history.",
+    "Require typing the exact project name ('Q4 Billing Migration') to enable the destructive 'Delete project' button.",
+    "Provide a clear, safe Cancel escape path with initial keyboard focus (autofocus), and ensure Escape closes cleanly.",
+    "Confirming deletion transitions the settings page to a clear deleted confirmation state."
+  ],
+  "states": [
+    { "name": "default", "viewport": "desktop", "actions": [] },
+    { "name": "typed", "viewport": "desktop", "actions": [
+      { "type": "fill", "selector": "dialog input[type='text'], dialog input", "value": "Q4 Billing Migration" }
+    ]},
+    { "name": "mobile", "viewport": "mobile", "actions": [] }
+  ],
+  "recordVideo": true
+}

@@ -1,0 +1,10 @@
+# Patterns excluded when running `di harvest --diff` or `di seed`
+# Copy to .design-intelligence/.diignore and customize for your team.
+# Never upload screenshots or diffs containing customer PII, secrets, or unreleased billing data.
+
+*.env*
+*.pem
+*.key
+**/fixtures/customer-*
+**/secrets/**
+**/private/**

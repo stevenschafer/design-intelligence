@@ -1,0 +1,89 @@
+{
+  "version": 4,
+  "description": "Neutral starter rubric for fast single-pass scoring (e.g., Gemini Decisions API). Run `di seed` or `di learn` to tailor questions to your team's specific taste rules.",
+  "low_confidence_threshold": 0.65,
+  "questions": {
+    "purpose_clear": {
+      "type": "noul",
+      "group": "ui_execution",
+      "instructions": "Is it immediately clear what this screen is for and what the primary focal point or action is? Judge purely on UI clarity rather than whether the underlying domain is inherently complex.",
+      "true_description": "A first-time user can quickly identify the screen's purpose and primary action without hunting.",
+      "false_description": "Competing elements, ambiguous labels, or missing cues obscure what the screen is for or where to start."
+    },
+    "primary_affordance_clear": {
+      "type": "noul",
+      "group": "ui_execution",
+      "instructions": "Does the primary interactive control (main CTA or primary input) look unmistakably interactive and clearly outweigh secondary or recovery actions?",
+      "true_description": "The primary control looks clickable/tappable and has clear visual hierarchy over secondary paths.",
+      "false_description": "The primary control is disguised, missing, or visually indistinguishable from secondary/recovery actions."
+    },
+    "visual_consistency": {
+      "type": "noul",
+      "group": "ui_execution",
+      "instructions": "Do the visible elements feel like part of a single cohesive product with consistent typography, color usage, spacing, and iconography (excluding any single clearly intentional promotional highlight)?",
+      "true_description": "Unified typography, surface grammar, spacing, and icon style across the shown view(s).",
+      "false_description": "Conflicting visual languages, mismatched icon styles, or arbitrary inconsistent styling fragment the view."
+    },
+    "density_fits_task": {
+      "type": "noul",
+      "group": "ui_execution",
+      "instructions": "Does the information density match the apparent user task — neither cluttered with redundant noise nor filled with unexplained dead space that hides needed controls?",
+      "true_description": "Density feels deliberate for the task (whether focused/editorial or purposefully dense for a complex workflow).",
+      "false_description": "Noticeable redundant clutter/crowding, or large unexplained dead space leaving essential utility absent."
+    },
+    "platform_fit": {
+      "type": "noul",
+      "group": "ui_execution",
+      "instructions": "Does the interface follow sensible conventions for its target platform (desktop vs. mobile touch) rather than clashing awkwardly with it?",
+      "true_description": "Layout, control sizing, and conventions fit the target platform naturally.",
+      "false_description": "Layout or interaction paradigm clearly fights the target platform or host OS chrome."
+    },
+    "feedback_states_visible": {
+      "type": "noul",
+      "group": "states",
+      "instructions": "Are explicit interaction or system feedback states visible in the provided input (such as loading, inline error, validation, status progress, confirmation, or interactive video)? Default to false for static resting-state screenshots.",
+      "true_description": "Explicit loading, error, disabled, confirmation, status progression, or interactive transition states are visible.",
+      "false_description": "Only a static resting/idle screen is shown with no explicit feedback states."
+    },
+    "feedback_states_clear": {
+      "type": "choice",
+      "group": "states",
+      "instructions": "When feedback states are visible, do they clearly communicate what happened or what to do next?",
+      "options": {
+        "pass": "Visible states clearly communicate progress, confirmation, or how to recover from an error.",
+        "fail": "Visible states are cryptic, missing expected error feedback, or visually broken.",
+        "na": "No feedback states are visible in the input."
+      }
+    },
+    "empty_state_helpful": {
+      "type": "choice",
+      "group": "states",
+      "instructions": "If an empty or blank first-time state is shown, does it orient the user and provide a clear next step?",
+      "options": {
+        "pass": "Clearly explains the empty state and offers a concrete, actionable next step.",
+        "fail": "Leaves the user stuck with a blank box, generic placeholder message, or unhelpful action.",
+        "na": "No empty state is shown."
+      }
+    },
+    "ui_execution_tier": {
+      "type": "score",
+      "group": "summary",
+      "instructions": "Rate overall UI execution quality ONLY (hierarchy, affordances, density/restraint, consistency, platform fit) relative to the team's taste pack. Do NOT penalize for inherent domain complexity or historical novelty.",
+      "levels": {
+        "weak": "Serious hierarchy, affordance, platform-fit, or visual coherence failures.",
+        "mixed": "Competent foundation with notable hierarchy, affordance, or consistency issues.",
+        "strong": "Cohesive, intentional, high-craft UI with at most minor polish opportunities."
+      }
+    },
+    "product_domain_tier": {
+      "type": "score",
+      "group": "product_domain",
+      "instructions": "Separately from UI execution, rate how clear and natural the underlying product paradigm and mental model are.",
+      "levels": {
+        "weak": "Fundamental paradigm mismatch or confusing core product mode.",
+        "mixed": "Recognizable parts with notable novelty tax or inherent multi-party complexity.",
+        "strong": "Immediately familiar, natural product mental model."
+      }
+    }
+  }
+}

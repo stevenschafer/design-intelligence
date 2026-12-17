@@ -1,0 +1,94 @@
+# Copy this file to `.github/workflows/design-review.yml` in your repository.
+# Requires a `.design-intelligence/` pack created via `npx design-intelligence init`.
+# Optional repository secret: GEMINI_API_KEY (for --judge, --decisions, and harvest).
+
+name: Design Review
+
+on:
+  pull_request:
+    paths:
+      - "**/*.css"
+      - "**/*.scss"
+      - "**/*.html"
+      - "**/*.tsx"
+      - "**/*.jsx"
+      - "**/*.vue"
+      - "**/*.svelte"
+      - ".design-intelligence/**"
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Baseline preview URL (e.g. production or main)"
+        required: false
+      head_url:
+        description: "PR preview URL to compare against baseline"
+        required: false
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  compare:
+    if: ${{ (inputs.base_url != '' && inputs.head_url != '') || (vars.DI_BASE_URL != '' && vars.DI_HEAD_URL != '') }}
+    runs-on: ubuntu-latest
+    env:
+      BASE_URL: ${{ inputs.base_url || vars.DI_BASE_URL }}
+      HEAD_URL: ${{ inputs.head_url || vars.DI_HEAD_URL }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Playwright Chromium
+        run: npx -y playwright-core install --with-deps chromium
+
+      - name: Compare base vs. head preview
+        run: |
+          FLAGS="--label-a base --label-b pr --markdown"
+          if [ -n "$GEMINI_API_KEY" ]; then
+            FLAGS="$FLAGS --judge --decisions --profile balanced"
+          fi
+          npx -y design-intelligence compare "$BASE_URL" "$HEAD_URL" $FLAGS > di-report.md
+          cat di-report.md
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const body = fs.readFileSync("di-report.md", "utf8");
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+
+  harvest-diff:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check pack status
+        run: npx -y design-intelligence status
+
+      - name: Distill UI diff notes (dry run when GEMINI_API_KEY is set)
+        if: env.GEMINI_API_KEY != ''
+        run: |
+          npx -y design-intelligence harvest \
+            --diff "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}" \
+            --no-save

@@ -1,0 +1,35 @@
+{
+  "id": "05-mobile-chat",
+  "title": "Mobile AI Assistant (Empty to Active)",
+  "category": "mobile-chat",
+  "platform": "mobile",
+  "tags": ["mobile", "chat", "ai", "composer", "keyboard", "empty-state"],
+  "task": "Build a complete, self-contained mobile-first AI assistant web app covering the initial empty screen, active conversation, and open virtual keyboard state.",
+  "context": "Used on a mobile browser by someone asking quick questions on the go. Should also render cleanly on desktop.",
+  "viewports": [
+    { "name": "mobile", "width": 390, "height": 844, "isMobile": true },
+    { "name": "mobile-keyboard", "width": 390, "height": 520, "isMobile": true },
+    { "name": "desktop", "width": 1440, "height": 900, "isMobile": false }
+  ],
+  "requirements": [
+    "Initial starting screen that welcomes the user and includes 3–4 clickable/tappable starter prompts that fill and submit when activated.",
+    "Docked bottom composer that stays anchored cleanly when viewport height shrinks to 520px (simulated open keyboard), with >= 16px font-size, enterkeyhint='send', and accessible touch targets.",
+    "Include a quick-action or slash-command menu triggered from the composer that opens above the input without clipping off-screen.",
+    "Submitting a message transitions into an active conversation with a user message, brief loading state, and a realistic multi-paragraph reply (including a fenced code block formatted cleanly) with a scroll-to-bottom cue when overflowed.",
+    "Zero horizontal overflow across all three viewports."
+  ],
+  "states": [
+    { "name": "default", "viewport": "mobile", "actions": [] },
+    { "name": "keyboard-open", "viewport": "mobile-keyboard", "actions": [
+      { "type": "click", "selector": "textarea, input[type='text']" },
+      { "type": "fill", "selector": "textarea, input[type='text']", "value": "Compare latency across regions" }
+    ]},
+    { "name": "active", "viewport": "mobile", "actions": [
+      { "type": "fill", "selector": "textarea, input[type='text']", "value": "Draft a concise launch checklist for our mobile beta." },
+      { "type": "click", "selector": "button[type='submit'], button[aria-label*='send' i]" },
+      { "type": "wait", "ms": 700 }
+    ]},
+    { "name": "desktop", "viewport": "desktop", "actions": [] }
+  ],
+  "recordVideo": true
+}

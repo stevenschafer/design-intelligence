@@ -1,0 +1,59 @@
+{
+  "name": "design-intelligence",
+  "version": "1.0.0",
+  "description": "Modular, self-improving taste engine and live-browser eval harness for AI coding agents",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "bin": {
+    "design-intelligence": "./dist/src/cli.js",
+    "di": "./dist/src/cli.js"
+  },
+  "exports": {
+    ".": "./dist/src/index.js"
+  },
+  "files": [
+    "dist/src/",
+    "ui/",
+    "briefs/",
+    "skill-template/",
+    "packs/starter/",
+    "templates/",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md",
+    ".diignore.example",
+    ".env.example"
+  ],
+  "keywords": [
+    "design",
+    "ui",
+    "ux",
+    "ai-agents",
+    "agent-skill",
+    "gemini",
+    "playwright",
+    "evaluation",
+    "benchmark",
+    "design-systems"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && chmod +x dist/src/cli.js",
+    "test": "tsx --test test/*.test.ts",
+    "di": "tsx src/cli.ts",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  },
+  "dependencies": {
+    "@google/genai": "^3.11.1",
+    "dotenv": "^17.3.1",
+    "playwright-core": "^1.66.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}
